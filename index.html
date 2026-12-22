@@ -134,11 +134,11 @@ const pic=(n,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidde
 document.querySelectorAll('[data-pic]').forEach(e=>e.innerHTML=pic(e.dataset.pic,e.closest('#bar')?16:32));
 
 // Starting icons where the shared store can't be reached. Hosted outside claude.ai, edits are kept in this browser
-const HOME=[["Paint Prompt", "https://surfacage.github.io/croquis/", "palette"],
+const HOME=[["Croquis", "https://surfacage.github.io/croquis/", "palette"],
  ["Dream Pantry", "https://surfacage.github.io/pantry/", "jar"],
  ["Petit Planet DB", "https://surfacage.github.io/petit/", "planet"],
- ["Neon Block Diorama", "https://surfacage.github.io/diorama/", "cube"],
- ["Vapor Compound", "https://surfacage.github.io/compound-interest-calculator/", "calculator"],
+ ["Diorama", "https://surfacage.github.io/diorama/", "cube"],
+ ["CompoundCalc", "https://surfacage.github.io/compound-interest-calculator/", "calculator"],
  ["Fresh Home", "https://surfacage.github.io/chores/", "house"],
  ["Travel Wallet 95", "https://surfacage.github.io/travelwallet/", "suitcase"],
  ["Inventory Tracker", "https://github.com/surfacage/inventory-tracker", "receipt"]].map((a,i)=>({id:'h'+i,name:a[0],url:a[1],pic:a[2],order:i+1}));
