@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My desktop</title>
+<meta name="claude:search" content="A launcher page styled like a Windows 95 desktop: teal background, pixel-art icons, grey bevelled windows, Start menu and taskbar clock. Each icon links to a project. Click one to open it, drag to rearrange, right-click or long-press to edit or remove, and add new shortcuts. Also known as a home screen, app launcher, link hub or start page.">
+<style>
+@font-face{font-family:Pix;src:url(https://cdn.jsdelivr.net/npm/98.css@0.1.20/dist/ms_sans_serif.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Pix;font-weight:700;src:url(https://cdn.jsdelivr.net/npm/98.css@0.1.20/dist/ms_sans_serif_bold.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--g:#c0c0c0;--navy:#000080;
+--out:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;
+--in:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #000}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#008080;color:#000;font:16px/1.25 Pix,"MS Sans Serif","Microsoft Sans Serif",Tahoma,Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:#000;border:0;border-radius:0}
+button{background:var(--g);box-shadow:var(--out);min-height:36px;padding:4px 14px;cursor:default}
+button:active,button.on{box-shadow:var(--in)}
+button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+svg{display:block;shape-rendering:crispEdges;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#desk{position:absolute;inset:0 0 44px;padding:12px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,112px);grid-auto-columns:112px;gap:6px;overflow:auto;align-content:start}
+.ico{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;color:#fff;text-decoration:none;text-align:center;background:none;box-shadow:none;outline:0;cursor:default;touch-action:manipulation;-webkit-touch-callout:none;height:112px}
+.ico:active,.ico.on{box-shadow:none}
+.ico span{padding:1px 3px;line-height:1.1;max-width:100%;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;border:1px dotted transparent}
+.ico:hover span,.ico:focus-visible span,.ico:active span,.ico.on span{background:var(--navy);border-color:#ff0}
+.lift{opacity:.75;pointer-events:none;z-index:9;position:relative}
+.bf{box-shadow:0 -3px #fff!important}.af{box-shadow:0 3px #fff!important}
+@media(max-width:600px){#desk{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:112px;gap:8px 0;padding:14px 6px}
+.bf{box-shadow:-3px 0 #fff!important}.af{box-shadow:3px 0 #fff!important}}
+</style>
+<main id="desk" aria-label="Desktop"></main>
+
+<style>
+.win{position:absolute;z-index:20;background:var(--g);box-shadow:var(--out);padding:4px;width:min(400px,calc(100% - 16px));left:max(8px,calc(50% - 200px));top:max(8px,10%);max-height:calc(100% - 60px);overflow:auto}
+.win h2{margin:0;display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff;font-size:16px;padding:3px 3px 3px 6px;touch-action:none}
+.win h2 span{flex:1}
+.win h2 button{min-height:26px;width:30px;padding:0;font-weight:700}
+.win .in{padding:14px 12px 12px}
+.win label{display:block;margin-bottom:4px}
+.win input[type=text]{width:100%;height:36px;padding:4px 8px;background:#fff;box-shadow:var(--in);margin-bottom:12px;outline:0;user-select:text;-webkit-user-select:text}
+.win input[type=text]:focus{outline:1px dotted #000;outline-offset:-5px}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;margin-bottom:4px}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));background:#fff;box-shadow:var(--in);padding:4px}
+#pics label{margin:0;height:50px;display:grid;place-items:center;position:relative}
+#pics input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%}
+#pics label:has(:checked){background:var(--navy)}
+#pics label:has(:focus-visible){outline:2px dotted #f00;outline-offset:-3px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.row button{min-width:88px}
+#err{color:#a00000;margin:0 0 12px}#err:empty{display:none}
+#binl{list-style:none;margin:0 0 12px;padding:4px;background:#fff;box-shadow:var(--in);min-height:120px;max-height:45vh;overflow:auto}
+#binl li{display:flex;align-items:center;gap:8px;padding:4px;flex-wrap:wrap}#binl li span{flex:1 1 110px}
+</style>
+<form class="win" id="edit" hidden novalidate role="dialog" aria-labelledby="et"><h2><span id="et">Add shortcut</span><button type="button" data-x="edit" aria-label="Close">×</button></h2><div class="in">
+<label for="f-name">Name</label><input type="text" id="f-name" maxlength="40" autocomplete="off">
+<label for="f-url">Web address</label><input type="text" id="f-url" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="https://">
+<fieldset><legend>Icon</legend><div id="pics"></div></fieldset>
+<p id="err" role="alert"></p>
+<div class="row"><button id="save">OK</button><button type="button" data-x="edit">Cancel</button></div></div></form>
+<section class="win" id="bin" hidden role="dialog" aria-labelledby="bt"><h2><span id="bt">Recycle Bin</span><button data-x="bin" aria-label="Close">×</button></h2><div class="in"><ul id="binl"></ul><div class="row"><button id="empty">Empty Recycle Bin</button></div></div></section>
+
+<style>
+.menu{position:absolute;z-index:40;background:var(--g);box-shadow:var(--out);padding:3px}
+.menu button,.menu a{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:4px 22px 4px 10px;background:none;box-shadow:none;text-align:left;color:#000;text-decoration:none;cursor:default;outline:0}
+.menu :is(button,a):is(:hover,:focus-visible){background:var(--navy);color:#fff}
+.menu hr{border:0;border-top:1px solid #808080;border-bottom:1px solid #fff;margin:3px 2px}
+#start{left:2px;bottom:42px;width:min(310px,calc(100% - 4px));padding-left:35px;max-height:calc(100% - 54px);overflow:auto}
+#start>b{position:absolute;left:3px;top:3px;bottom:3px;width:29px;background:#808080;color:var(--g);writing-mode:vertical-rl;transform:rotate(180deg);font-size:21px;padding:8px 2px;line-height:25px;overflow:hidden}
+#start button,#start a{min-height:44px}
+#bar{position:absolute;z-index:50;left:0;right:0;bottom:0;height:44px;background:var(--g);box-shadow:inset 0 1px #dfdfdf,inset 0 2px #fff;display:flex;gap:4px;padding:5px 4px 3px}
+#sb{font-weight:700;display:flex;align-items:center;gap:6px;padding:0 10px 0 6px;flex:none}
+#tasks{flex:1;display:flex;gap:4px;overflow:hidden}
+#tasks button{flex:0 1 180px;padding:0 10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clock{box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;padding:0 12px;display:flex;align-items:center;white-space:nowrap}
+#msg{position:absolute;z-index:60;right:8px;bottom:52px;max-width:calc(100% - 16px);background:#ffffe1;border:1px solid #000;padding:8px 12px}
+</style>
+<nav class="menu" id="start" hidden aria-label="Start menu"><b>My desktop</b><div id="sl"></div><hr>
+<button data-do="add"><i data-pic="window"></i>Add shortcut…</button>
+<button data-do="bg"><i data-pic="monitor"></i>Change background</button>
+<claude-share hidden><button id="share"><i data-pic="globe"></i>Share…</button></claude-share></nav>
+<div class="menu" id="ctx" hidden></div>
+<div id="msg" role="status" hidden></div>
+<footer id="bar"><button id="sb" aria-expanded="false"><i data-pic="monitor"></i>Start</button><div id="tasks"></div><time id="clock"></time></footer>
+
+<script>{
+const $=i=>document.getElementById(i),desk=$('desk');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+// Pixel art: each entry is "colour x y w h" on a 16 by 16 grid
+const C={k:'#000',w:'#fff',g:'#c0c0c0',d:'#808080',b:'#000080',B:'#0000ff',c:'#00ffff',t:'#008080',y:'#ffff00',o:'#808000',r:'#ff0000',m:'#800000',M:'#ff00ff',p:'#800080',G:'#00ff00',n:'#008000'};
+const disc=f=>`k 5 2 6 12;k 4 3 8 10;k 3 4 10 8;k 2 5 12 6;${f} 5 3 6 10;${f} 4 4 8 8;${f} 3 5 10 6;`;
+const P={
+planet:disc('n')+'G 5 4 3 2;G 4 6 3 1;G 9 11 2 1;M 9 5 1 1;w 6 6 1 1;y 0 8 16 1;o 1 9 14 1',
+cube:'M 7 1 2 1;M 5 2 6 1;M 3 3 10 1;M 1 4 14 1;M 3 5 10 1;M 5 6 6 1;M 7 7 2 1;c 1 5 2 6;c 3 6 2 6;c 5 7 2 6;c 7 8 1 6;b 8 8 1 6;b 9 7 2 6;b 11 6 2 6;b 13 5 2 6;b 3 8 1 2;b 5 9 1 2;y 10 9 1 2;y 12 8 1 2;w 7 3 2 1',
+calculator:'k 2 0 12 16;g 3 1 10 14;w 3 1 10 1;k 4 3 8 3;G 9 4 2 1;w 4 8 2 1;w 7 8 2 1;r 10 8 2 1;w 4 10 2 1;w 7 10 2 1;b 10 10 2 1;w 4 12 2 1;w 7 12 2 1;b 10 12 2 1',
+ship:'r 3 3 3 3;y 6 3 3 3;B 9 3 3 3;G 3 6 3 3;M 6 6 3 3;r 9 6 3 3;k 5 3 1 6;k 8 3 1 6;k 11 3 1 6;w 13 4 1 5;k 0 9 16 1;m 1 10 14 1;m 2 11 12 1;m 3 12 10 1;c 0 13 16 1;B 0 14 16 1',
+book:'k 1 1 14 14;n 2 2 12 10;G 2 2 1 10;y 6 4 6 1;y 6 6 4 1;w 2 12 12 2;d 2 13 12 1',
+document:'k 2 0 9 16;k 11 1 1 1;k 12 2 1 1;k 13 3 1 13;w 3 1 7 14;w 10 4 3 11;g 10 2 1 1;g 10 3 2 1;b 4 4 5 1;b 4 6 8 1;b 4 8 8 1;b 4 10 8 1;b 4 12 5 1',
+globe:disc('B')+'n 5 4 4 3;n 4 5 2 3;n 9 8 3 3;n 6 10 2 2;c 9 4 2 1',
+palette:'k 4 2 8 12;k 2 4 12 8;k 1 6 14 4;w 4 3 8 10;w 3 5 10 6;w 2 6 12 4;r 5 4 2 2;y 8 4 2 2;B 10 7 2 2;G 3 7 2 2;M 5 10 2 2;k 8 10 2 2',
+jar:'k 4 0 8 3;r 5 1 6 1;k 3 3 10 13;c 4 4 8 11;M 4 7 8 8;w 5 4 1 4;w 5 9 6 4;p 6 10 4 1;p 6 11 2 1',
+house:'m 11 1 2 5;r 7 1 2 1;r 6 2 4 1;r 5 3 6 1;r 4 4 8 1;r 3 5 10 1;r 2 6 12 1;r 1 7 14 1;k 1 8 14 1;k 2 8 12 8;w 3 9 10 6;c 4 10 2 2;m 8 10 3 5;y 10 12 1 1',
+suitcase:'k 5 1 6 1;k 5 2 1 2;k 10 2 1 2;k 1 4 14 11;o 2 5 12 9;y 4 5 1 9;y 11 5 1 9;r 6 6 3 2;w 7 9 3 3;B 8 10 1 1',
+receipt:'k 3 0 10 15;w 4 1 8 13;k 3 14 10 1;w 4 14 2 1;w 7 14 2 1;w 10 14 2 1;b 5 2 6 1;d 5 5 3 1;d 9 5 2 1;d 5 7 3 1;d 9 7 2 1;d 5 9 3 1;d 9 9 2 1;r 5 11 6 1',
+folder:'k 1 2 6 2;y 2 3 4 1;k 0 4 16 10;y 1 5 14 8;w 1 5 14 1;o 1 12 14 1',
+monitor:'k 1 1 14 10;g 2 2 12 8;t 3 3 10 6;w 4 4 3 1;k 5 11 6 1;k 1 12 14 3;g 2 13 12 1;G 11 13 1 1',
+window:'k 1 2 14 12;w 2 3 12 10;b 2 3 12 2;r 12 3 2 2;g 4 7 8 1;g 4 9 6 1;g 4 11 8 1',
+game:'k 2 4 12 1;k 1 5 14 7;k 0 7 16 6;d 2 5 12 6;d 1 8 2 4;d 13 8 2 4;k 4 6 1 3;k 3 7 3 1;r 10 8 1 1;y 12 6 1 1',
+music:'k 5 2 9 2;k 5 2 1 10;k 13 2 1 8;b 2 10 4 3;b 10 8 4 3',
+bin:'k 6 0 4 1;k 2 1 12 3;g 3 2 10 1;k 3 4 10 12;g 4 4 8 11;w 4 4 1 11;d 6 5 1 9;d 8 5 1 9;d 10 5 1 9',
+full:'w 4 0 4 2;y 8 0 3 2;k 2 1 12 3;g 3 2 10 1;k 3 4 10 12;g 4 4 8 11;w 4 4 1 11;d 6 5 1 9;d 8 5 1 9;d 10 5 1 9'};
+const pic=(n,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true">${(P[n]||P.globe).split(';').filter(Boolean).map(r=>{const[c,x,y,w,h]=r.split(' ');return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C[c]}"/>`}).join('')}</svg>`;
+document.querySelectorAll('[data-pic]').forEach(e=>e.innerHTML=pic(e.dataset.pic,e.closest('#bar')?16:32));
+
+// Starting icons where the shared store can't be reached. Hosted outside claude.ai, edits are kept in this browser
+const HOME=[["Paint Prompt", "https://surfacage.github.io/croquis/", "palette"],
+ ["Dream Pantry", "https://surfacage.github.io/pantry/", "jar"],
+ ["Petit Planet DB", "https://surfacage.github.io/petit/", "planet"],
+ ["Neon Block Diorama", "https://surfacage.github.io/diorama/", "cube"],
+ ["Vapor Compound", "https://surfacage.github.io/compound-interest-calculator/", "calculator"],
+ ["Fresh Home", "https://surfacage.github.io/chores/", "house"],
+ ["Travel Wallet 95", "https://surfacage.github.io/travelwallet/", "suitcase"],
+ ["Inventory Tracker", "https://github.com/surfacage/inventory-tracker", "receipt"]].map((a,i)=>({id:'h'+i,name:a[0],url:a[1],pic:a[2],order:i+1}));
+const store={get(k){try{return JSON.parse(localStorage.getItem('desktop95-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('desktop95-'+k,JSON.stringify(v))}catch{}}};
+let icons=store.get('icons')||[],loaded=false,col=null,local=!window.claude,drag=null,dropped=false,cur=null,opened=[],mt;
+const live=()=>icons.filter(i=>!i.deleted).sort((a,b)=>a.order-b.order);
+const gone=()=>icons.filter(i=>i.deleted);
+const href=u=>/^https:\/\//i.test(u)?u:'#';
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)};
+
+function draw(){
+ if(drag?.on)return;
+ const f=document.activeElement?.dataset?.id;
+ desk.innerHTML=live().map(i=>`<a class="ico" draggable="false" data-id="${esc(i.id)}" href="${esc(href(i.url))}" target="_blank" rel="noopener">${pic(i.pic,48)}<span>${esc(i.name)}</span></a>`).join('')+`<button class="ico" data-id="bin">${pic(gone().length?'full':'bin',48)}<span>Recycle Bin</span></button>`;
+ if(f)[...desk.children].find(e=>e.dataset.id===f)?.focus();
+ $('sl').innerHTML=live().map(i=>`<a href="${esc(href(i.url))}" target="_blank" rel="noopener">${pic(i.pic,32)}${esc(i.name)}</a>`).join('');
+ $('binl').innerHTML=gone().map(i=>`<li>${pic(i.pic,32)}<span>${esc(i.name)}</span><button data-back="${esc(i.id)}">Restore</button></li>`).join('')||'<li>The Recycle Bin is empty.</li>';
+ $('empty').disabled=!gone().length;
+}
+async function write(id,patch){ // null patch deletes for good
+ if(!col&&!local){say(loaded?"Changes can't be saved in this view. Open the page signed in.":'Still loading your icons. Try again in a moment.');return false}
+ const old=icons,was=icons.find(i=>i.id===id),next=patch&&{...was,...patch,id};
+ icons=icons.filter(i=>i.id!==id).concat(next||[]);draw();
+ if(local){store.set('icons',icons);return true}
+ try{if(next){const{id:_,...d}=next;await col.doc('icons/'+id).set(d)}else await col.doc('icons/'+id).delete();return true}
+ catch(e){icons=old;draw();say("That change couldn't be saved. You may only have view access.");return false}
+}
+const remove=id=>write(id,{deleted:true});
+function place(id,to){const l=live().filter(i=>i.id!==id),a=l[to-1]?.order,b=l[to]?.order;
+ return write(id,{order:a==null?(b??1)-1:b==null?a+1:(a+b)/2})}
+
+// Windows and taskbar
+function show(id){$(id).hidden=false;if(!opened.includes(id))opened.push(id);front(id)}
+function front(id){for(const w of opened)$(w).style.zIndex=w===id?21:20;tasks(id)}
+function hide(id){$(id).hidden=true;opened=opened.filter(w=>w!==id);tasks(opened.at(-1))}
+function tasks(top){$('tasks').innerHTML=opened.map(w=>`<button data-w="${w}" class="${w===top?'on':''}">${esc($(w).querySelector('h2 span').textContent)}</button>`).join('')}
+$('tasks').onclick=e=>{const w=e.target.dataset.w;if(w)front(w)};
+$('pics').innerHTML=Object.keys(P).filter(n=>n!=='bin'&&n!=='full').map(n=>`<label title="${n}"><input type="radio" name="pic" id="p-${n}" value="${n}" aria-label="${n}">${pic(n,32)}</label>`).join('');
+function edit(i){cur=i?.id||null;$('et').textContent=cur?'Shortcut properties':'Add shortcut';$('f-name').value=i?.name||'';$('f-url').value=i?.url||'';($('p-'+i?.pic)||$('p-globe')).checked=true;$('err').textContent='';show('edit');$('f-name').focus()}
+$('edit').onsubmit=async e=>{e.preventDefault();
+ const name=$('f-name').value.trim();let url=$('f-url').value.trim();
+ if(!name)return $('err').textContent='Type a name for the icon.',$('f-name').focus();
+ if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(url))url='https://'+url;
+ try{if(new URL(url).protocol!=='https:')throw 0}catch{$('err').textContent='Type a web address that starts with https://';return $('f-url').focus()}
+ const p={name,url,pic:document.querySelector('[name=pic]:checked').value};
+ if(!cur)p.order=(live().at(-1)?.order||0)+1;
+ if(await write(cur||'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),p))hide('edit')};
+$('binl').onclick=e=>{const b=e.target.dataset.back;if(b)write(b,{deleted:false})};
+let sure=0;
+$('empty').onclick=async()=>{if(!sure){sure=1;$('empty').textContent='Delete these for good?';setTimeout(()=>{sure=0;$('empty').textContent='Empty Recycle Bin'},4000);return}
+ for(const i of gone())if(!await write(i.id,null))break};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>hide(b.dataset.x));
+document.querySelectorAll('.win').forEach(w=>{w.addEventListener('pointerdown',()=>front(w.id));
+ const h=w.querySelector('h2');let o=null;
+ h.onpointerdown=e=>{if(e.target.closest('button'))return;o=[e.clientX-w.offsetLeft,e.clientY-w.offsetTop];h.setPointerCapture(e.pointerId)};
+ h.onpointermove=e=>{if(!o)return;w.style.left=Math.max(60-w.offsetWidth,Math.min(innerWidth-60,e.clientX-o[0]))+'px';w.style.top=Math.max(0,Math.min(innerHeight-80,e.clientY-o[1]))+'px'};
+ h.onpointerup=h.onpointercancel=()=>o=null});
+
+// Menus
+const BG=['#008080','#000','#000080','repeating-linear-gradient(45deg,#008080 0 4px,#006868 4px 8px)','conic-gradient(#800000 25%,#600000 0 50%,#800000 0 75%,#600000 0) 0 0/16px 16px'];
+let bg=store.get('bg')||0;const paint=()=>document.body.style.background=BG[bg]||BG[0];paint();
+const DO={add:()=>edit(),bg:()=>{bg=(bg+1)%BG.length;store.set('bg',bg);paint()},bin:()=>show('bin')};
+function start(on){$('start').hidden=!on;$('sb').classList.toggle('on',on);$('sb').setAttribute('aria-expanded',on)}
+$('sb').onclick=()=>start($('start').hidden);
+$('start').onclick=e=>{const b=e.target.closest('button,a');if(!b||b.id==='share')return;DO[b.dataset.do]?.();if(b.dataset.do!=='bg')start(false)};
+function menu(x,y,id){
+ const i=icons.find(i=>i.id===id),l=live(),n=l.findIndex(k=>k.id===id);
+ const it=i?[['Open',null,i.url],['Move back',()=>place(id,n-1),0,n<1],['Move forward',()=>place(id,n+1),0,n>l.length-2],0,['Delete',()=>remove(id)],['Properties',()=>edit(i)]]:id==='bin'?[['Open',DO.bin]]:[['Add shortcut…',DO.add],['Change background',DO.bg]];
+ const m=$('ctx');m.innerHTML=it.map((a,k)=>!a?'<hr>':a[3]?'':a[2]?`<a href="${esc(href(a[2]))}" target="_blank" rel="noopener">${a[0]}</a>`:`<button data-k="${k}">${a[0]}</button>`).join('');
+ m.onclick=e=>{const k=e.target.dataset.k;m.hidden=true;if(k)it[k][1]()};
+ m.hidden=false;m.style.left=Math.max(2,Math.min(x,innerWidth-m.offsetWidth-2))+'px';m.style.top=Math.max(2,Math.min(y,innerHeight-m.offsetHeight-46))+'px';m.querySelector('a,button').focus({preventScroll:true})}
+addEventListener('pointerdown',e=>{if(!e.target.closest('#ctx'))$('ctx').hidden=true;if(!e.target.closest('#start,#sb'))start(false)},true);
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('ctx').hidden)$('ctx').hidden=true;else if(!$('start').hidden){start(false);$('sb').focus()}else if(opened.length)hide(opened.at(-1))});
+let kind='mouse';
+desk.addEventListener('contextmenu',e=>{e.preventDefault();if(kind==='touch'&&e.target.closest('.ico'))return;const t=e.target.closest('.ico'),r=t?.getBoundingClientRect();menu(e.clientX||r?.left+40||40,e.clientY||r?.top+40||40,t?.dataset.id)});
+
+// Dragging: mouse moves at once, touch after a long press
+const across=()=>getComputedStyle(desk).gridAutoFlow.startsWith('row');
+function target(e){let best=null,d=1e9;for(const el of desk.children){if(el===drag.el)continue;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,q=Math.hypot(e.clientX-cx,e.clientY-cy);if(q<d){d=q;best={el,after:across()?e.clientX>cx:e.clientY>cy,near:q<40}}}return best}
+const clear=()=>desk.querySelectorAll('.bf,.af,.on').forEach(e=>e.classList.remove('bf','af','on'));
+const lift=()=>{if(drag){drag.on=true;drag.el.classList.add('lift')}};
+desk.addEventListener('pointerdown',e=>{kind=e.pointerType;const el=e.target.closest('a.ico');if(!el||e.button)return;
+ drag={el,id:el.dataset.id,x:e.clientX,y:e.clientY,pid:e.pointerId};if(kind==='touch')drag.t=setTimeout(lift,420)});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.on){if(Math.hypot(dx,dy)<7)return;if(kind==='touch'){clearTimeout(drag.t);drag=null;return}lift()}
+ if(Math.hypot(dx,dy)>6)drag.moved=true;
+ drag.el.style.transform=`translate(${dx}px,${dy}px)`;clear();
+ const t=target(e);if(drag.moved&&t)t.el.classList.add(t.el.dataset.id==='bin'?(t.near?'on':'bf'):t.after?'af':'bf')});
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;clearTimeout(drag.t);
+ const d=drag,t=d.moved&&target(e);drag=null;if(!d.on)return;
+ dropped=true;setTimeout(()=>dropped=false,80);d.el.classList.remove('lift');d.el.style.transform='';clear();
+ if(!d.moved)return menu(e.clientX,e.clientY,d.id);
+ if(!t)return draw();
+ if(t.el.dataset.id==='bin'&&t.near)return remove(d.id);
+ const l=live().filter(i=>i.id!==d.id),n=l.findIndex(i=>i.id===t.el.dataset.id);place(d.id,n<0?l.length:n+(t.after?1:0))});
+addEventListener('pointercancel',()=>{if(drag){clearTimeout(drag.t);drag=null;clear();draw()}});
+desk.addEventListener('touchmove',e=>{if(drag?.on)e.preventDefault()},{passive:false});
+desk.addEventListener('click',e=>{if(dropped){e.preventDefault();return}if(e.target.closest('[data-id=bin]'))show('bin')},true);
+
+const tick=()=>{const d=new Date;$('clock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});$('clock').title=d.toLocaleDateString([],{dateStyle:'full'})};tick();setInterval(tick,5000);
+draw();
+
+// Saved icons
+const fallback=()=>{if(loaded)return;loaded=true;if(!icons.length)icons=HOME;draw()};
+const timer=setTimeout(fallback,10000);
+(async()=>{const db=await window.claude?.use?.('db');if(!db){clearTimeout(timer);return fallback()}
+ db.collection('icons').onSnapshot(s=>{
+  if(s.metadata?.fromCache&&!s.docs.length)return;
+  clearTimeout(timer);loaded=true;col=db;icons=s.docs.map(d=>({...d.data(),id:d.id}));store.set('icons',icons);draw()},()=>{clearTimeout(timer);fallback()})})().catch(fallback);
+
+// Keep a half-typed shortcut through a page update
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>$('edit').hidden?{}:{e:{id:cur,name:$('f-name').value,url:$('f-url').value,pic:document.querySelector('[name=pic]:checked')?.value}});
+const back=d=>{if(d?.e)edit(d.e)};
+hot?.ready?hot.ready(back):back(hot?.data);
+}</script>
+</body></html>
