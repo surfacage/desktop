@@ -141,7 +141,8 @@ const HOME=[["Croquis", "https://surfacage.github.io/croquis/", "palette"],
  ["CompoundCalc", "https://surfacage.github.io/compound-interest-calculator/", "calculator"],
  ["Fresh Home", "https://surfacage.github.io/chores/", "house"],
  ["Travel Wallet 95", "https://surfacage.github.io/travelwallet/", "suitcase"],
- ["Inventory Tracker", "https://github.com/surfacage/inventory-tracker", "receipt"]].map((a,i)=>({id:'h'+i,name:a[0],url:a[1],pic:a[2],order:i+1}));
+ ["Inventory Tracker", "https://github.com/surfacage/inventory-tracker", "receipt"],
+ ["Idea Wall", "https://surfacage.github.io/idea/", "book"]].map((a,i)=>({id:'h'+i,name:a[0],url:a[1],pic:a[2],order:i+1}));
 const store={get(k){try{return JSON.parse(localStorage.getItem('desktop95-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('desktop95-'+k,JSON.stringify(v))}catch{}}};
 let icons=store.get('icons')||[],loaded=false,col=null,local=!window.claude,drag=null,dropped=false,kind='mouse',cur=null,opened=[],mt;
 const live=()=>icons.filter(i=>!i.deleted).sort((a,b)=>a.order-b.order);
@@ -244,7 +245,11 @@ const tick=()=>{const d=new Date;$('clock').textContent=d.toLocaleTimeString([],
 draw();
 
 // Saved icons
-const fallback=()=>{if(loaded)return;loaded=true;if(!icons.length)icons=HOME;draw()};
+const fallback=()=>{if(loaded)return;loaded=true;if(!icons.length)icons=HOME;
+ else if(local){ // a browser with its own saved icons still gets apps added to HOME since then, once each
+  const last=Math.max(...icons.map(i=>i.order||0)),add=HOME.slice(store.get('home')||8).filter(h=>!icons.some(i=>i.id===h.id||i.url===h.url)).map((h,n)=>({...h,order:last+n+1}));
+  if(add.length){icons=icons.concat(add);store.set('icons',icons)}}
+ if(local)store.set('home',HOME.length);draw()};
 const timer=setTimeout(fallback,10000);
 (async()=>{const db=await window.claude?.use?.('db');if(!db){clearTimeout(timer);return fallback()}
  db.collection('icons').onSnapshot(s=>{
