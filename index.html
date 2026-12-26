@@ -136,8 +136,8 @@ const pic=(n,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidde
 document.querySelectorAll('[data-pic]').forEach(e=>e.innerHTML=pic(e.dataset.pic,e.closest('#bar')?16:32));
 
 // Starting icons where the shared store can't be reached. Hosted outside claude.ai, edits are kept in this browser
-// The other apps sit beside this page, so their links follow it to whichever domain it is on. Copies opened elsewhere use the public address.
-const APPS=/^https?:$/.test(location.protocol)&&/^\/desktop\/(index\.html)?$/.test(location.pathname)?'https://'+location.host+'/':'https://surfacage.github.io/';
+// The other apps are on the same domain as this page, so their links follow it when the domain changes. Copies opened elsewhere use the public address.
+const APPS=/(^|\.)surfacage\.(net|github\.io)$/.test(location.hostname)?'https://'+location.host+'/':'https://surfacage.github.io/';
 const HOME=[["Croquis", APPS+"croquis/", "palette"],
  ["Dream Pantry", APPS+"pantry/", "jar"],
  ["Petit Planet DB", APPS+"petit/", "planet"],
