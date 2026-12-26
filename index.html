@@ -136,17 +136,19 @@ const pic=(n,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidde
 document.querySelectorAll('[data-pic]').forEach(e=>e.innerHTML=pic(e.dataset.pic,e.closest('#bar')?16:32));
 
 // Starting icons where the shared store can't be reached. Hosted outside claude.ai, edits are kept in this browser
-const HOME=[["Croquis", "https://surfacage.github.io/croquis/", "palette"],
- ["Dream Pantry", "https://surfacage.github.io/pantry/", "jar"],
- ["Petit Planet DB", "https://surfacage.github.io/petit/", "planet"],
- ["Diorama", "https://surfacage.github.io/diorama/", "cube"],
- ["CompoundCalc", "https://surfacage.github.io/compound-interest-calculator/", "calculator"],
- ["Fresh Home", "https://surfacage.github.io/chores/", "house"],
- ["Travel Wallet 95", "https://surfacage.github.io/travelwallet/", "suitcase"],
+// The other apps sit beside this page, so their links follow it to whichever domain it is on. Copies opened elsewhere use the public address.
+const APPS=/^https?:$/.test(location.protocol)&&/^\/desktop\/(index\.html)?$/.test(location.pathname)?'https://'+location.host+'/':'https://surfacage.github.io/';
+const HOME=[["Croquis", APPS+"croquis/", "palette"],
+ ["Dream Pantry", APPS+"pantry/", "jar"],
+ ["Petit Planet DB", APPS+"petit/", "planet"],
+ ["Diorama", APPS+"diorama/", "cube"],
+ ["CompoundCalc", APPS+"compound-interest-calculator/", "calculator"],
+ ["Fresh Home", APPS+"chores/", "house"],
+ ["Travel Wallet 95", APPS+"travelwallet/", "suitcase"],
  ["Inventory Tracker", "https://github.com/surfacage/inventory-tracker", "receipt"],
- ["idea", "https://surfacage.github.io/idea/", "book"],
- ["Library", "https://surfacage.github.io/library/", "books"],
- ["To-do", "https://surfacage.github.io/todo/", "todo"]].map((a,i)=>({id:'h'+i,name:a[0],url:a[1],pic:a[2],order:i+1}));
+ ["idea", APPS+"idea/", "book"],
+ ["Library", APPS+"library/", "books"],
+ ["To-do", APPS+"todo/", "todo"]].map((a,i)=>({id:'h'+i,name:a[0],url:a[1],pic:a[2],order:i+1}));
 const store={get(k){try{return JSON.parse(localStorage.getItem('desktop95-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('desktop95-'+k,JSON.stringify(v))}catch{}}};
 let icons=store.get('icons')||[],loaded=false,col=null,local=!window.claude,drag=null,dropped=false,kind='mouse',cur=null,opened=[],mt;
 const live=()=>icons.filter(i=>!i.deleted).sort((a,b)=>a.order-b.order);
